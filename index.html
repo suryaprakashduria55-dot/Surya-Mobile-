@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff6b00">
+<title>SURYA MOBILE | Online Store</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--orange:#ff6b00;--dark:#171717;--muted:#707070;--bg:#f5f6f8}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
+header{background:linear-gradient(130deg,#ff6b00,#ff9b24);color:white;padding:20px 16px 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:23px;font-weight:900;letter-spacing:.5px}.tag{font-size:12px;opacity:.95;margin-top:4px}
+.pill{background:#ffffff25;border:1px solid #ffffff55;padding:8px 11px;border-radius:20px;font-size:12px}
+.search{width:100%;margin-top:16px;border:0;border-radius:12px;padding:13px;font-size:15px;outline:none}
+nav{display:flex;gap:8px;padding:12px;overflow:auto;background:white;position:sticky;top:0;z-index:2}
+nav button,.btn{border:0;border-radius:10px;padding:11px 14px;background:#eee;font-weight:700;white-space:nowrap}
+nav button.active,.primary{background:var(--orange);color:white}
+main{padding:14px;max-width:900px;margin:auto}.hero{background:#202020;color:white;border-radius:16px;padding:18px;margin-bottom:15px}
+.hero h2{margin:0 0 7px;font-size:20px}.hero p{margin:0;color:#ddd;font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px #0000000b}
+.photo{height:145px;background:#ececec;display:flex;align-items:center;justify-content:center;color:#999;font-size:13px}
+.photo img{width:100%;height:100%;object-fit:cover}
+.info{padding:11px}.name{font-weight:800;font-size:14px;line-height:1.35}.desc{font-size:12px;color:var(--muted);margin:5px 0 8px;min-height:28px}
+.price{font-weight:900;color:var(--orange);font-size:17px;margin-bottom:9px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{flex:1;padding:9px 5px;font-size:12px}.liked{background:#ffe5e5!important;color:#d21f3c!important}
+.panel{background:white;border-radius:14px;padding:15px;margin:14px 0}.panel h3{margin:0 0 12px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:9px;margin:5px 0 10px;font:inherit}
+label{font-size:12px;color:#555;font-weight:700}.row{display:flex;gap:8px}.row>*{flex:1}
+.small{font-size:12px;color:var(--muted);line-height:1.5}.empty{text-align:center;padding:35px 10px;color:var(--muted)}
+footer{text-align:center;padding:22px;color:#777;font-size:12px}
+.hide{display:none!important}.cartline{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee;font-size:13px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.photo{height:175px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">📱 SURYA MOBILE</div><div class="tag">Accessories • Second-hand Phones • Online Store</div></div><div class="pill">GUNPUR</div></div>
+ <input id="search" class="search" placeholder="Search phones, covers, chargers..." oninput="render()">
+</header>
+<nav>
+ <button class="active" onclick="setCategory('All',this)">All</button>
+ <button onclick="setCategory('Accessories',this)">Accessories</button>
+ <button onclick="setCategory('Second-hand Phones',this)">Second-hand Phones</button>
+ <button onclick="showCart()">🛒 Cart <span id="cartCount">0</span></button>
+ <button onclick="showAdmin()">Admin</button>
+</nav>
+<main>
+ <section class="hero"><h2>Find your next phone accessory!</h2><p>Quality mobile accessories and carefully listed second-hand phones. Add products to your cart and order directly on WhatsApp.</p></section>
+ <section id="catalog"><div class="grid" id="products"></div></section>
+ <section id="cart" class="panel hide"><h3>Your Cart</h3><div id="cartItems"></div><div class="row"><div><b>Total: <span id="total">₹0</span></b></div><button class="btn primary" onclick="checkout()">Order on WhatsApp</button></div><div class="row" style="margin-top:10px"><button class="btn primary" onclick="payUPI()">Pay with UPI</button><button class="btn" onclick="checkoutCOD()">Cash on Delivery</button></div><p class="small">UPI ID: <b>8144534705-9@ybl</b><br>UPI payment opens your installed UPI app. Verify the payee name and amount before paying. Cash on Delivery orders are sent to WhatsApp for confirmation.</p></section>
+ <section id="admin" class="panel hide"><h3>Admin – Manage Products</h3><p class="small">Add products on this device. For public customers to see the same catalogue, the app needs a shared online database/hosting.</p>
+ <label>Product name</label><input id="pname" placeholder="e.g. Type-C fast charger">
+ <div class="row"><div><label>Price (₹)</label><input id="pprice" type="number" min="0" placeholder="599"></div><div><label>Category</label><select id="pcat"><option>Accessories</option><option>Second-hand Phones</option></select></div></div>
+ <label>Description</label><input id="pdesc" placeholder="Condition, storage, colour, warranty...">
+ <label>Photo URL (optional)</label><input id="pimage" placeholder="https://...">
+ <button class="btn primary" onclick="addProduct()">Add Product</button><button class="btn" onclick="resetDemo()">Restore sample products</button>
+ <div id="adminList" class="small" style="margin-top:12px"></div></section>
+</main>
+<footer>SURYA MOBILE · GUNPUR, TH RAMPUR<br>WhatsApp: 8144534705</footer>
+<script>
+const UPI='8144534705-9@ybl', PHONE='918144534705';
+const samples=[
+{id:1,name:'Premium Mobile Cover',price:199,cat:'Accessories',desc:'Stylish protective mobile cover',image:''},
+{id:2,name:'Fast Charging Cable',price:149,cat:'Accessories',desc:'USB charging cable',image:''},
+{id:3,name:'Bluetooth Earbuds',price:699,cat:'Accessories',desc:'Wireless audio accessory',image:''},
+{id:4,name:'Used Android Smartphone',price:4500,cat:'Second-hand Phones',desc:'Add exact model, condition and storage before listing',image:''}
+];
+let products=JSON.parse(localStorage.getItem('sm_products')||'null')||samples;
+let cart=JSON.parse(localStorage.getItem('sm_cart')||'[]'), liked=JSON.parse(localStorage.getItem('sm_liked')||'[]'), category='All';
+function save(){localStorage.setItem('sm_products',JSON.stringify(products));localStorage.setItem('sm_cart',JSON.stringify(cart));localStorage.setItem('sm_liked',JSON.stringify(liked));}
+function money(n){return '₹'+Number(n).toLocaleString('en-IN')}
+function setCategory(c,b){category=c;document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('cart').classList.add('hide');document.getElementById('admin').classList.add('hide');document.getElementById('catalog').classList.remove('hide');render()}
+function render(){let q=document.getElementById('search').value.toLowerCase();let list=products.filter(p=>(category==='All'||p.cat===category)&&(p.name+' '+p.desc).toLowerCase().includes(q));document.getElementById('products').innerHTML=list.length?list.map(p=>`<article class="card"><div class="photo">${p.image?`<img src="${esc(p.image)}" alt="">`:'Product photo'}</div><div class="info"><div class="name">${esc(p.name)}</div><div class="desc">${esc(p.desc||p.cat)}</div><div class="price">${money(p.price)}</div><div class="actions"><button class="btn primary" onclick="addCart(${p.id})">Add to cart</button><button class="btn" onclick="orderOne(${p.id})">Order</button></div><div class="actions" style="margin-top:7px"><button class="btn ${isLiked(p.id)?'liked':''}" onclick="toggleLike(${p.id})">${isLiked(p.id)?'♥ Liked':'♡ Like'}</button><button class="btn" onclick="shareProduct(${p.id})">↗ Share</button></div></div></article>`).join(''):'<div class="empty">No products found.</div>';document.getElementById('cartCount').textContent=cart.reduce((a,x)=>a+x.qty,0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addCart(id){let x=cart.find(x=>x.id===id);x?x.qty++:cart.push({id,qty:1});save();render();alert('Added to cart')}
+function orderOne(id){cart=[{id,qty:1}];save();checkout()}
+function showCart(){document.getElementById('catalog').classList.add('hide');document.getElementById('admin').classList.add('hide');let el=document.getElementById('cart');el.classList.remove('hide');el.scrollIntoView({behavior:'smooth'});drawCart()}
+function drawCart(){let lines=cart.map(x=>{let p=products.find(p=>p.id===x.id);return p?{...p,qty:x.qty}:null}).filter(Boolean);document.getElementById('cartItems').innerHTML=lines.length?lines.map(p=>`<div class="cartline"><span>${esc(p.name)} × ${p.qty}</span><b>${money(p.price*p.qty)} <button onclick="removeItem(${p.id})">✕</button></b></div>`).join(''):'<div class="empty">Your cart is empty.</div>';document.getElementById('total').textContent=money(lines.reduce((a,p)=>a+p.price*p.qty,0))}
+function removeItem(id){cart=cart.filter(x=>x.id!==id);save();drawCart();render()}
+function total(){return cart.reduce((a,x)=>{let p=products.find(p=>p.id===x.id);return a+(p?p.price*x.qty:0)},0)}
+function orderText(){let lines=cart.map(x=>{let p=products.find(p=>p.id===x.id);return p?`${p.name} x ${x.qty} = ${money(p.price*x.qty)}`:''}).filter(Boolean);return `Hello SURYA MOBILE, I want to order:\n${lines.join('\n')}\nTotal: ${money(total())}\nPlease confirm availability and delivery details.`}
+function checkout(){if(!cart.length)return alert('Your cart is empty');location.href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(orderText())}
+
+function isLiked(id){return liked.includes(id)}
+function toggleLike(id){liked=isLiked(id)?liked.filter(x=>x!==id):[...liked,id];save();render()}
+async function shareProduct(id){
+ let p=products.find(x=>x.id===id);if(!p)return;
+ let msg=`${p.name}\nPrice: ${money(p.price)}\n${p.desc||''}\nSURYA MOBILE, GUNPUR, TH RAMPUR\nWhatsApp: 8144534705`;
+ try{if(navigator.share){await navigator.share({title:p.name,text:msg})}else if(navigator.clipboard){await navigator.clipboard.writeText(msg);alert('Product details copied. You can paste and share them.')}else{prompt('Copy product details:',msg)}}catch(e){}
+}
+function checkoutCOD(){
+ if(!cart.length)return alert('Your cart is empty');
+ let msg=orderText()+'\nPayment method: CASH ON DELIVERY\nPlease confirm COD availability, delivery charges and delivery address.';
+ location.href='https://wa.me/'+PHONE+'?text='+encodeURIComponent(msg);
+}
+
+function payUPI(){if(!cart.length)return alert('Your cart is empty');let amount=total().toFixed(2);location.href=`upi://pay?pa=${encodeURIComponent(UPI)}&pn=${encodeURIComponent('SURYA MOBILE')}&am=${amount}&cu=INR&tn=${encodeURIComponent('Online store order')}`}
+function showAdmin(){document.getElementById('catalog').classList.add('hide');document.getElementById('cart').classList.add('hide');document.getElementById('admin').classList.remove('hide');drawAdmin()}
+function addProduct(){let name=document.getElementById('pname').value.trim(),price=Number(document.getElementById('pprice').value);if(!name||!price||price<1)return alert('Enter a product name and valid price');products.unshift({id:Date.now(),name,price,cat:document.getElementById('pcat').value,desc:document.getElementById('pdesc').value.trim(),image:document.getElementById('pimage').value.trim()});save();['pname','pprice','pdesc','pimage'].forEach(id=>document.getElementById(id).value='');drawAdmin();render();alert('Product added')}
+function drawAdmin(){document.getElementById('adminList').innerHTML='<b>Current products</b><br>'+products.map(p=>`${esc(p.name)} — ${money(p.price)} <button onclick="delProduct(${p.id})">Delete</button>`).join('<br>')}
+function delProduct(id){products=products.filter(p=>p.id!==id);cart=cart.filter(x=>x.id!==id);save();drawAdmin();render()}
+function resetDemo(){if(confirm('Restore sample products? This replaces your current product list.')){products=samples;save();drawAdmin();render()}}
+render();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>

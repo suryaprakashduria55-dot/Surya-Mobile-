@@ -1,0 +1,9 @@
+{
+  "name": "SURYA MOBILE Online Store",
+  "short_name": "SURYA MOBILE",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#ff6b00",
+  "description": "Shop mobile accessories and second-hand phones from SURYA MOBILE."
+}
